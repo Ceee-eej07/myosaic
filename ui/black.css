@@ -1,0 +1,16 @@
+html, body, ytmusic-app, ytmusic-app-layout, ytmusic-browse-response, #background.ytmusic-browse-response,
+ytmusic-player-page, #nav-bar-background, #player-bar-background, #guide-wrapper, #mini-guide-background,
+ytmusic-guide-renderer, ytmusic-player-bar {
+  background: #000 !important;
+}
+ytmusic-app {
+  --ytmusic-background: #000;
+  --ytmusic-general-background: #000;
+  --ytmusic-nav-bar: #000;
+  --ytmusic-player-bar-background: #000;
+  --ytmusic-color-black1: #000;
+}
+.background-gradient, .immersive-background { opacity: .35 !important; }
+#nav-bar-divider, #guide-wrapper { border-color: #1c1c1c !important; }
+::-webkit-scrollbar { width: 8px; background: transparent; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }

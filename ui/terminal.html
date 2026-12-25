@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https://*.googleusercontent.com https://*.ytimg.com https://*.ggpht.com">
+<title>Terminal</title>
+<style>
+/*xterm.css*/
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { display: flex; flex-direction: column; background: var(--app-surface, #221f29); color: var(--app-ink, #fff); font: 12.5px -apple-system, sans-serif; cursor: default; }
+  header { flex: none; display: flex; align-items: center; gap: 4px; height: 36px; padding: 0 8px; border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+  button { all: unset; box-sizing: border-box; flex: none; height: 26px; padding: 0 10px; line-height: 26px; border-radius: 7px; }
+  button:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
+  button:focus-visible { outline: 2px solid currentColor; }
+  #tabs { display: flex; gap: 4px; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  .tab { flex: none; display: flex; align-items: center; border-radius: 7px; color: var(--app-dim); }
+  .tab.on { background: color-mix(in srgb, currentColor 14%, transparent); color: var(--app-ink); }
+  .tab button:last-child { padding: 0 8px; margin-left: -8px; }
+  #screens { flex: 1; min-height: 0; position: relative; }
+  .screen { position: absolute; inset: 6px 4px 4px 10px; visibility: hidden; }
+  .screen.on { visibility: visible; }
+  .xterm .xterm-viewport { background-color: transparent !important; }
+</style>
+<header>
+  <div id="tabs" role="tablist"></div>
+  <button data-run="claude" title="New tab running claude">Claude</button>
+  <button data-run="codex" title="New tab running codex">Codex</button>
+  <button data-run="" title="New tab">+ Shell</button>
+  <button id="side" title="Move to the side or the bottom" aria-label="Move to the side or the bottom">◨</button>
+  <button id="hide" title="Hide (⌘T). Whatever is running keeps running." aria-label="Hide terminal">✕</button>
+</header>
+<div id="screens"></div>
+<script>/*xterm.js*/</script>
+<script>/*addon-fit.js*/</script>
+<script>
+/*tone.js*/
+  const $ = (id) => document.getElementById(id);
+  const send = (cmd, more) => webkit.messageHandlers.terminal.postMessage(JSON.stringify({ cmd, ...more }));
+  const tabs = new Map();
+  let count = 0, current = null, art = null;
+
+  const DARK = { black: '#3a3644', red: '#ff7b72', green: '#7ee787', yellow: '#e3b341', blue: '#79c0ff', magenta: '#d2a8ff', cyan: '#76e3ea', white: '#d6d2dc', brightBlack: '#8f8a9b', brightRed: '#ffa198', brightGreen: '#a5f2ab', brightYellow: '#f2cc60', brightBlue: '#a5d6ff', brightMagenta: '#e2c5ff', brightCyan: '#a8f0f5', brightWhite: '#ffffff' };
+  const LIGHT = { black: '#16121a', red: '#b42318', green: '#1a7f37', yellow: '#8a5a00', blue: '#0a58ca', magenta: '#7a3ec8', cyan: '#0b6f7a', white: '#6b6574', brightBlack: '#5b5566', brightRed: '#d1242f', brightGreen: '#1f8b40', brightYellow: '#9a6700', brightBlue: '#1f6feb', brightMagenta: '#8250df', brightCyan: '#137f8b', brightWhite: '#46404c' };
+  const theme = () => {
+    const root = document.documentElement, get = (name) => root.style.getPropertyValue(name);
+    const [ink, paper] = [get('--app-ink'), get('--app-surface')];
+    const light = root.dataset.appTone === 'light';
+    return { ...(light ? LIGHT : DARK), background: paper, foreground: ink, cursor: ink, cursorAccent: paper, selectionBackground: light ? '#b9d4fb' : '#4b5b86' };
+  };
+  const retheme = async (change) => { await change; for (const { term } of tabs.values()) term.options.theme = theme(); };
+
+  function select(id) {
+    current = id;
+    for (const [key, tab] of tabs) {
+      tab.label.classList.toggle('on', key === id);
+      tab.screen.classList.toggle('on', key === id);
+    }
+    fit();
+    tabs.get(id)?.term.focus();
+  }
+  function fit() {
+    const tab = tabs.get(current);
+    if (tab && $('screens').clientHeight > 40) tab.fitter.fit();
+  }
+  function add(run) {
+    const id = ++count, name = run || 'shell';
+    const screen = document.createElement('div'), label = document.createElement('div');
+    screen.className = 'screen';
+    label.className = 'tab';
+    const pick = document.createElement('button'), close = document.createElement('button');
+    pick.textContent = name;
+    pick.setAttribute('role', 'tab');
+    pick.onclick = () => select(id);
+    close.textContent = '✕';
+    close.setAttribute('aria-label', `Close ${name}`);
+    close.onclick = () => { send('close', { id }); remove(id); };
+    label.append(pick, close);
+    $('tabs').append(label);
+    $('screens').append(screen);
+    // Whatever colours a program picks, its text is kept at 4.5:1 or more.
+    const term = new Terminal({ theme: theme(), minimumContrastRatio: 4.5, fontSize: 13, fontFamily: '"SF Mono", "MesloLGS NF", Menlo, monospace', cursorBlink: true, scrollback: 10000, macOptionIsMeta: false });
+    const fitter = new FitAddon.FitAddon();
+    term.loadAddon(fitter);
+    term.open(screen);
+    tabs.set(id, { term, fitter, label, screen, run });
+    select(id);
+    // Shift-Return is a new line in Claude Code and Codex, not send.
+    term.attachCustomKeyEventHandler((e) => {
+      if (e.key !== 'Enter' || !e.shiftKey) return true;
+      if (e.type === 'keydown') send('keys', { id, keys: '\x1b\r' });
+      e.preventDefault();
+      return false;
+    });
+    term.onData((keys) => send('keys', { id, keys }));
+    term.onResize(({ cols, rows }) => send('size', { id, cols, rows }));
+    term.onTitleChange((title) => { pick.title = title; });
+    send('open', { id, cols: term.cols, rows: term.rows });
+  }
+  function remove(id) {
+    const tab = tabs.get(id);
+    if (!tab) return;
+    tab.term.dispose();
+    tab.screen.remove();
+    tab.label.remove();
+    tabs.delete(id);
+    if (tabs.size) { if (current === id) select([...tabs.keys()].at(-1)); } else send('hide');
+  }
+
+  // Called by the app.
+  function output([id, words]) {
+    const tab = tabs.get(id);
+    if (!tab) return;
+    tab.term.write(Uint8Array.from(atob(words), (c) => c.charCodeAt(0)), () => send('drawn', { id }));
+    // The shell has said something, so it's ready to be typed into.
+    if (tab.run) { const keys = tab.run + '\r'; tab.run = ''; setTimeout(() => send('keys', { id, keys }), 400); }
+  }
+  function ended([id]) { remove(id); }
+  function shown() { if (tabs.size) select(current); else add(''); }
+  function background(settings) { retheme(tone.set(settings)); }
+  function picture(data) { retheme(tone.picture(data)); }
+  function player(state) {
+    if (art === state.artwork || state.ad || !state.artwork) return;
+    art = state.artwork;
+    retheme(tone.cover(art));
+  }
+
+  for (const b of document.querySelectorAll('[data-run]')) b.onclick = () => add(b.dataset.run);
+  $('side').onclick = () => send('side');
+  $('hide').onclick = () => send('hide');
+  new ResizeObserver(fit).observe($('screens'));
+  retheme(tone.set({}));
+</script>
+</html>

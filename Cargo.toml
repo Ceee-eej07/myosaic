@@ -1,0 +1,28 @@
+[package]
+name = "myosaic"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "A small YouTube Music app for macOS, with synced lyrics, themes and a terminal"
+publish = false
+default-run = "myosaic"
+
+# Only bindings to Apple's own frameworks and system calls, and a JSON parser. No HTTP, crypto, audio or webview crates.
+[dependencies]
+block2 = "0.6.2"
+libc = "0.2.192"
+objc2 = "0.6.5"
+objc2-app-kit = "0.3.2"
+objc2-foundation = "0.3.2"
+objc2-web-kit = "0.3.2"
+serde_json = "1.0.157"
+
+[features]
+# A test build that plays a song muted, signed out, and checks the page still works with bridge.js.
+probe = []
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

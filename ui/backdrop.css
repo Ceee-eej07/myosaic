@@ -1,0 +1,7 @@
+/* The background itself, from what tone.js worked out. */
+html { background: var(--app-shade, #0c0a0e) !important; color-scheme: dark; }
+html[data-app-tone=light] { color-scheme: light; }
+body { background: transparent !important; }
+body::before, body::after { content: ""; position: fixed; pointer-events: none; }
+body::before { inset: var(--app-bleed, 0); z-index: -2; background: var(--app-bg, #15131a); filter: blur(var(--app-blur, 0)); }
+body::after { inset: 0; z-index: -1; background: var(--app-veil, transparent); }

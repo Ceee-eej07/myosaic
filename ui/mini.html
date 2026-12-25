@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https://*.googleusercontent.com https://*.ytimg.com https://*.ggpht.com">
+<title>Mini Player</title>
+<style>
+  /*backdrop.css*/
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; color: var(--app-ink, #fff); font: 13px -apple-system, sans-serif; user-select: none; cursor: default; }
+  main { position: relative; display: flex; gap: 12px; height: 100%; padding: 12px; }
+  #art { width: 108px; height: 108px; border-radius: 8px; background: #2a2a2a center / cover; flex: none; }
+  section { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  #title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 14px; }
+  #line { color: var(--app-dim); margin-top: 2px; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  /* With synced lyrics, the line being sung is what stands out. */
+  .sung #title { font-weight: 400; font-size: 11.5px; color: var(--app-dim); }
+  .sung #line { font-weight: 700; font-size: 16px; color: var(--app-ink); }
+  nav { display: flex; gap: 6px; margin: auto 0 4px -5px; }
+  button { all: unset; padding: 4px 5px; border-radius: 6px; line-height: 0; }
+  button:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--app-ink); }
+  svg { width: 16px; height: 16px; fill: currentColor; }
+  #like { margin-left: auto; color: var(--app-dim); }
+  #like[aria-pressed=true] { color: var(--app-accent); }
+  #bar { display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--app-dim); font-variant-numeric: tabular-nums; }
+  input { flex: 1; min-width: 0; height: 3px; appearance: none; border-radius: 2px; background: linear-gradient(to right, var(--app-accent) var(--at, 0%), color-mix(in srgb, var(--app-ink) 25%, transparent) var(--at, 0%)); }
+  input::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; border-radius: 50%; background: var(--app-accent); }
+</style>
+<main>
+  <button id="art" aria-label="Open YouTube Music" style="padding:0"></button>
+  <section>
+    <div id="title">Nothing playing</div>
+    <div id="line"></div>
+    <nav>
+      <button data-cmd="previous" aria-label="Previous"><svg viewBox="0 0 16 16"><path d="M3 3h2v10H3zM14 3v10L6 8z"/></svg></button>
+      <button data-cmd="toggle" id="toggle" aria-label="Play"><svg viewBox="0 0 16 16"><path/></svg></button>
+      <button data-cmd="next" aria-label="Next"><svg viewBox="0 0 16 16"><path d="M11 3h2v10h-2zM2 3v10l8-5z"/></svg></button>
+      <button data-cmd="like" id="like" aria-label="Like" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M1 7h3v7H1zM5 7l3-6c1.4 0 2 .9 1.8 2.2L9.400 6H14c.8 0 1.200.7 1 1.400l-1.500 5.500c-.2.7-.7 1.100-1.400 1.100H5z"/></svg></button>
+      <button data-cmd="hide" aria-label="Hide mini player"><svg viewBox="0 0 16 16"><path d="M4 3 3 4l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z"/></svg></button>
+    </nav>
+    <div id="bar"><span id="now">0:00</span><input id="seek" type="range" min="0" max="1" step="0.1" value="0" aria-label="Position"><span id="end">0:00</span></div>
+  </section>
+</main>
+<script>
+/*tone.js*/
+  const $ = (id) => document.getElementById(id);
+  const send = (cmd, time) => webkit.messageHandlers.ui.postMessage(JSON.stringify({ cmd, time }));
+  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const PLAY = 'M4 2v12l10-6z', PAUSE = 'M4 2h3v12H4zM9 2h3v12H9z';
+  let state = { title: '', artist: '', artwork: '', time: 0, duration: 0 }, lines = [], art = null, seeking = false;
+
+  function draw() {
+    const line = lines.findLast((l) => l[0] <= state.time + 0.2)?.[1];
+    const sung = lines.length > 0 && !state.ad;
+    document.body.classList.toggle('sung', sung);
+    $('title').textContent = sung ? [state.title, state.artist].filter(Boolean).join(' · ') : state.title || 'Nothing playing';
+    $('line').textContent = state.ad ? 'Ad' : sung ? line || '♪' : state.artist;
+    if (art !== state.artwork) {
+      art = state.artwork;
+      $('art').style.backgroundImage = art ? `url(${JSON.stringify(art)})` : '';
+      if (art && !state.ad) tone.cover(art);
+    }
+    $('toggle').querySelector('path').setAttribute('d', state.playing ? PAUSE : PLAY);
+    $('toggle').setAttribute('aria-label', state.playing ? 'Pause' : 'Play');
+    $('like').setAttribute('aria-pressed', !!state.liked);
+    $('seek').max = state.duration || 1;
+    $('seek').disabled = !state.duration || state.ad;
+    if (!seeking) $('seek').value = state.time;
+    $('seek').style.setProperty('--at', `${$('seek').value / $('seek').max * 100}%`);
+    $('now').textContent = clock(+$('seek').value);
+    $('end').textContent = clock(state.duration);
+  }
+  function player(next) { state = next; draw(); }
+  function background(settings) { tone.set(settings); }
+  function picture(data) { tone.picture(data); }
+  function lyrics(next) { lines = next.lines; draw(); }
+
+  for (const b of document.querySelectorAll('[data-cmd]')) b.onclick = () => send(b.dataset.cmd);
+  $('art').onclick = () => send('open');
+  $('seek').oninput = () => { seeking = true; draw(); };
+  $('seek').onchange = () => { seeking = false; send('seek', +$('seek').value); };
+  document.onmousedown = (e) => { if (e.button === 0 && !e.target.closest('button, input')) send('drag'); };
+  document.oncontextmenu = (e) => e.preventDefault();
+  draw();
+  tone.set({});
+</script>
+</html>

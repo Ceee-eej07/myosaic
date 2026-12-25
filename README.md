@@ -6,6 +6,8 @@ Myosaic is unofficial and has no connection to Google or YouTube. It blocks ads 
 
 ## Install
 
+### macOS
+
 There's no download: you build it on your own Mac, which takes a few minutes the first time. It needs macOS 14 or later. It has only been tested on Apple silicon.
 
 1. Install Apple's Command Line Tools, if you don't have them:
@@ -32,6 +34,15 @@ There's no download: you build it on your own Mac, which takes a few minutes the
 **To update:** quit the app, then run `git pull && ./build.sh install`.
 
 **To remove it:** choose **Myosaic › Sign Out and Erase Data**, quit, and move the app to the Trash.
+
+### Windows
+
+Myosaic doesn't run on Windows. Its windows, web view and sandbox are macOS's own, so the build stops with an error there, and WSL doesn't help.
+
+What works on Windows today is YouTube Music's own web app, without Myosaic's lyrics, themes, terminal or ad blocking:
+
+1. Open [music.youtube.com](https://music.youtube.com) in Edge or Chrome.
+2. In Edge, choose **⋯ › More tools › Apps › Install this site as an app**. In Chrome, choose **⋮ › Cast, save, and share › Install page as app**.
 
 ## Shortcuts
 

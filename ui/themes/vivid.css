@@ -1,0 +1,9 @@
+/* Vivid: the cover's colours, stronger. The brightness keeps white text at 4.5:1 or more; see tone.test.mjs. */
+html[data-app-tone=dark] body::before { filter: blur(var(--app-blur, 0)) saturate(1.7) brightness(.8); }
+#app-lyrics-full::before { filter: blur(var(--art-blur, 0px)) saturate(1.7) brightness(.8); }
+#app-lyrics-full:not([data-centered])::before, #app-lyrics-full:not([data-centered]) .app-film { inset: -120px; filter: blur(60px) saturate(1.7) brightness(.8); }
+#app-lyrics-full:not([data-centered]) .app-film { width: calc(100% + 240px); height: calc(100% + 240px); }
+#app-lyrics-full[data-centered] .app-film { filter: saturate(1.7) brightness(.8); }
+#app-lyrics-full .app-cover { border-radius: 6px; }
+#app-lyrics-full .app-lines { font-size: clamp(22px, 2.6vw, 42px); }
+#app-lyrics-full .app-line { padding-top: .22em; padding-bottom: .22em; font-weight: 800; }

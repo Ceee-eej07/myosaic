@@ -8,17 +8,27 @@ Myosaic is unofficial and has no connection to Google or YouTube. It blocks ads 
 
 ### macOS
 
-There's no download: you build it on your own Mac, which takes a few minutes the first time. It needs macOS 14 or later. It has only been tested on Apple silicon.
+It needs macOS 14 or later, on an Apple silicon or Intel Mac. It has only been tested on Apple silicon.
 
-1. Install Apple's Command Line Tools, if you don't have them:
+**With the disk image**
+
+1. Download `Myosaic-<version>.dmg` from the [latest release](https://github.com/Ceee-eej07/myosaic/releases/latest), open it, and drag Myosaic to Applications.
+2. The app isn't notarized, which means Apple hasn't checked it, so macOS blocks it at first. If you trust this repository, allow it by running this in Terminal:
 
    ```sh
-   xcode-select --install
+   xattr -dr com.apple.quarantine /Applications/Myosaic.app
    ```
 
-2. Install [Rust](https://rustup.rs) 1.88 or later. If you already have it through rustup, `rustup update` is enough.
+3. Open Myosaic.
 
-3. Get the code, build it and open it:
+GitHub builds the disk image from the code here, with [this workflow](.github/workflows/release.yml).
+
+**From the code**
+
+Nothing is blocked this way, because your own Mac builds it. It takes a few minutes the first time.
+
+1. Install Apple's Command Line Tools with `xcode-select --install`, if you don't have them, and [Rust](https://rustup.rs) 1.88 or later.
+2. Get the code, build it and open it:
 
    ```sh
    git clone https://github.com/Ceee-eej07/myosaic.git
@@ -27,13 +37,12 @@ There's no download: you build it on your own Mac, which takes a few minutes the
    open /Applications/Myosaic.app
    ```
 
-4. Press **Sign in** and use your Google account. The app also plays without one.
+**After that**
 
-**Synced lyrics** are off at first. Open the **Lyrics** tab while a song plays to turn them on.
-
-**To update:** quit the app, then run `git pull && ./build.sh install`.
-
-**To remove it:** choose **Myosaic › Sign Out and Erase Data**, quit, and move the app to the Trash.
+- **Sign in** with your Google account, or play without one.
+- **Synced lyrics** are off at first. Open the **Lyrics** tab while a song plays to turn them on.
+- **To update,** quit the app, then install the new disk image the same way, or run `git pull && ./build.sh install`.
+- **To remove it,** choose **Myosaic › Sign Out and Erase Data**, quit, and move the app to the Trash.
 
 ### Windows
 
@@ -60,9 +69,22 @@ Closing the window keeps the music playing. Quit with ⌘Q.
 
 ## Look and background
 
+Pick a theme in **View › Theme**:
+
+| Theme | Looks like |
+| --- | --- |
+| Glass | The background shows through everything. The other themes down to Soft build on it. |
+| Vinyl | In full-screen lyrics, the cover is a record that turns while the song plays |
+| Ember | A sharp picture behind compact lyrics, with the current line in the cover's colour |
+| Float | A floating player bar and very large lyrics |
+| Mono | Greys only, apart from the covers in the page |
+| Vivid | Stronger colours from the cover |
+| Soft | Large rounded shapes, with buttons in the cover's colour |
+| Black, YouTube's Own Look, Custom | A plain black page, no changes, or your own CSS file |
+
 The Glass theme restyles YouTube Music's own pages. Its background is the album cover, a colour or gradient, or a picture of yours (**View › Background…**, ⌘B, or the picture button beside the search box). Pictures stay on this Mac.
 
-Text, icons and buttons follow the background. `ui/tone.js` measures how bright it is, picks light or dark text, and tones down the parts of a picture that are too bright or dark for it, so all text has at least 4.5:1 contrast. **View** also has a Black theme, YouTube's own look, and your own CSS.
+Text, icons and buttons follow the background. `ui/tone.js` measures how bright it is, picks light or dark text, and tones down the parts of a picture that are too bright or dark for it, so all text has at least 4.5:1 contrast.
 
 ## What it can and can't do
 
@@ -82,6 +104,7 @@ Text, icons and buttons follow the background. `ui/tone.js` measures how bright 
 ./build.sh           # build target/Myosaic.app
 ./build.sh test      # unit tests, clippy and the text contrast check (which needs Node)
 ./build.sh probe     # play a song muted and signed out, to see if YouTube changed its page
+./build.sh dmg       # one disk image for both kinds of Mac; needs both of Rust's macOS targets
 ```
 
 
@@ -91,7 +114,7 @@ Text, icons and buttons follow the background. `ui/tone.js` measures how bright 
 - `src/terminal.rs`, `src/link.rs`, `src/bin/myosaic-shell.rs`: the terminal's two halves and what they share
 - `ui/bridge.js`: the only code that runs in YouTube's page. It reads the player's state and presses its buttons
 - `ui/tone.js`, `ui/backdrop.css`: the background and the colours that go on it
-- `ui/glass.css`, `ui/black.css`: the themes
+- `ui/glass.css`, `ui/black.css`, `ui/themes/`: the themes
 - `ui/lyrics.js`, `ui/lyrics.css`: synced lyrics in the player's Lyrics tab and over the whole window
 - `ui/terminal.html`: the terminal's page. The terminal itself is xterm.js, unchanged, in `ui/vendor/`
 - `ui/mini.html`, `ui/background.html`: the other windows

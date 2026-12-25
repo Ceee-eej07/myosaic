@@ -124,6 +124,7 @@ const lyrics = (() => {
     if (!art || art.width < 200) art = await tone.art(url); // YouTube has no larger one
     if (url !== behind) return;
     overlay.style.setProperty('--art', art ? `url(${JSON.stringify(art.url)})` : 'none');
+    overlay.style.setProperty('--art-accent', art ? art.accent : '#fff');
     overlay.style.setProperty('--art-blur', art && art.width < 900 ? '6px' : '0px');
   };
   const pen = film.getContext('2d'), mask = make('canvas', '').getContext('2d');
@@ -248,6 +249,7 @@ const lyrics = (() => {
     },
     player(next) {
       song = next;
+      overlay.toggleAttribute('data-playing', next.playing);
       if (title.textContent !== next.title) title.textContent = next.title;
       if (artist.textContent !== next.artist) artist.textContent = next.artist;
       if (next.cover && cover.getAttribute('src') !== next.cover) cover.src = next.cover;

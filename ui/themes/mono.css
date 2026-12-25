@@ -1,0 +1,8 @@
+/* Mono: everything the app draws is in greys. Covers in the page keep their colours. */
+html { --accent: var(--ink); }
+html[data-app-tone=dark] body::before { filter: blur(var(--app-blur, 0)) grayscale(1); }
+#app-lyrics-full::before { filter: blur(var(--art-blur, 0px)) grayscale(1); }
+#app-lyrics-full:not([data-centered])::before, #app-lyrics-full:not([data-centered]) .app-film { filter: blur(24px) grayscale(1); }
+#app-lyrics-full :is(.app-film, .app-cover) { filter: grayscale(1); }
+#app-lyrics-full .app-cover { border-radius: 3px; }
+#app-lyrics-full .app-line { font-weight: 600; }

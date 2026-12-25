@@ -193,7 +193,8 @@ var tone = (() => {
     /** A cover as a background for white text: no spot is too bright for it. Null if it can't be read. */
     async art(url) {
       const ready = await prepare(url, 'dark');
-      return ready && { url: ready.url, width: ready.canvas.width };
+      // The strongest colour in it, at a lightness that can be read on its brightest spot or a video's.
+      return ready && { url: ready.url, width: ready.canvas.width, accent: css(accent(sample(ready.canvas, 80), LIGHT_INK, [96, 96, 96])) };
     },
     set(next) { settings = { ...settings, ...next }; return update(); },
     picture(data) { picture = data; if (settings.kind === 'picture') return update(); },

@@ -8,6 +8,12 @@ const CMD: NSEventModifierFlags = NSEventModifierFlags::Command;
 const RIGHT: &str = "\u{F703}";
 const LEFT: &str = "\u{F702}";
 
+/// The themes: what the setting says, and what the menu does. A menu item's tag is its place here.
+pub const THEMES: &[(&str, &str)] = &[
+    ("glass", "Glass"), ("vinyl", "Vinyl"), ("ember", "Ember"), ("float", "Float"), ("mono", "Mono"), ("vivid", "Vivid"), ("soft", "Soft"),
+    ("black", "Black"), ("default", "YouTube’s Own Look"), ("custom", "Custom"),
+];
+
 fn item(mtm: MainThreadMarker, target: Option<&AnyObject>, title: &str, action: Sel, key: &str, keys: NSEventModifierFlags) -> Retained<NSMenuItem> {
     let item = unsafe {
         NSMenuItem::initWithTitle_action_keyEquivalent(
@@ -91,11 +97,17 @@ pub fn main(mtm: MainThreadMarker, app: &AnyObject) -> Retained<NSMenu> {
     line(&m);
     ours(&m, "Background…", sel!(editBackground:), "b", CMD);
     line(&m);
-    ours(&m, "Glass Theme", sel!(themeGlass:), "", CMD);
-    ours(&m, "YouTube’s Own Look", sel!(themeDefault:), "", CMD);
-    ours(&m, "Black Theme", sel!(themeBlack:), "", CMD);
-    ours(&m, "Custom Theme", sel!(themeCustom:), "", CMD);
-    ours(&m, "Import Custom Theme…", sel!(importTheme:), "", CMD);
+    let themes = NSMenu::initWithTitle(NSMenu::alloc(mtm), &NSString::from_str("Theme"));
+    for (tag, (name, title)) in (0..).zip(THEMES) {
+        if *name == "black" || *name == "custom" { line(&themes) }
+        let pick = item(mtm, Some(app), title, sel!(pickTheme:), "", CMD);
+        pick.setTag(tag);
+        themes.addItem(&pick);
+    }
+    ours(&themes, "Import Custom Theme…", sel!(importTheme:), "", CMD);
+    let holder = item(mtm, None, "Theme", sel!(submenuAction:), "", CMD);
+    holder.setSubmenu(Some(&themes));
+    m.addItem(&holder);
 
     let m = section("Window");
     ours(&m, "Show YouTube Music", sel!(toggleMain:), "0", CMD);

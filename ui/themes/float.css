@@ -1,0 +1,13 @@
+/* Float: the player bar is a pill above the page, and the lyrics are as large as they fit. */
+#player-bar-background#player-bar-background { display: none !important; }
+:is(ytmusic-player-bar, ytmusic-miniplayer):not(#a, #b) {
+  left: 16px !important; right: 16px !important; bottom: 12px !important; width: auto !important; border-radius: 22px !important;
+  background: color-mix(in srgb, var(--surface) 92%, transparent) !important; border: 1px solid var(--line) !important; box-shadow: 0 10px 34px rgba(0, 0, 0, .35) !important;
+  -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px);
+}
+ytmusic-player-bar #progress-bar { left: 22px !important; right: 22px !important; width: auto !important; }
+html[data-app-lyrics-open] :is(ytmusic-player-bar, ytmusic-miniplayer):not(#a, #b):not(:hover) { border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-app-lyrics-open] :is(ytmusic-player-bar, ytmusic-miniplayer):not(#a, #b):hover { box-shadow: 0 10px 34px rgba(0, 0, 0, .35) !important; }
+ytmusic-browse-response, ytmusic-search-page { padding-bottom: 28px; }
+#app-lyrics-full .app-lines { font-size: clamp(30px, 4.3vw, 72px); letter-spacing: -.02em; }
+.app-tools { bottom: calc(var(--ytmusic-player-bar-height, 72px) + 30px); }

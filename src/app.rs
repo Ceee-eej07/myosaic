@@ -278,14 +278,10 @@ define_class!(
         fn action_move_terminal(&self, _: Option<&AnyObject>) { self.move_terminal(); }
         #[unsafe(method(editBackground:))]
         fn action_background(&self, _: Option<&AnyObject>) { self.edit_background(); }
-        #[unsafe(method(themeGlass:))]
-        fn action_theme_glass(&self, _: Option<&AnyObject>) { self.set_theme("glass"); }
-        #[unsafe(method(themeDefault:))]
-        fn action_theme_default(&self, _: Option<&AnyObject>) { self.set_theme("default"); }
-        #[unsafe(method(themeBlack:))]
-        fn action_theme_black(&self, _: Option<&AnyObject>) { self.set_theme("black"); }
-        #[unsafe(method(themeCustom:))]
-        fn action_theme_custom(&self, _: Option<&AnyObject>) { self.set_theme("custom"); }
+        #[unsafe(method(pickTheme:))]
+        fn action_pick_theme(&self, item: Option<&NSMenuItem>) {
+            if let Some(theme) = item.and_then(|i| menu::THEMES.get(usize::try_from(i.tag()).ok()?)) { self.set_theme(theme.0) }
+        }
         #[unsafe(method(importTheme:))]
         fn action_import_theme(&self, _: Option<&AnyObject>) { self.import_theme(); }
         #[unsafe(method(signOut:))]
@@ -925,10 +921,17 @@ impl App {
     }
 
     fn apply_theme(&self) {
+        let glass = |more: &str| format!("{GLASS}{more}");
         let css = match setting(THEME).as_deref() {
             Some("default") => String::new(),
             Some("black") => BLACK.to_owned(),
             Some("custom") => setting(CUSTOM_CSS).unwrap_or_default(),
+            Some("vinyl") => glass(include_str!("../ui/themes/vinyl.css")),
+            Some("ember") => glass(include_str!("../ui/themes/ember.css")),
+            Some("float") => glass(include_str!("../ui/themes/float.css")),
+            Some("mono") => glass(include_str!("../ui/themes/mono.css")),
+            Some("vivid") => glass(include_str!("../ui/themes/vivid.css")),
+            Some("soft") => glass(include_str!("../ui/themes/soft.css")),
             _ => GLASS.to_owned(),
         };
         self.command(&format!("ytm.style('app-lyrics-style', {})", json!(LYRICS)));
@@ -978,10 +981,10 @@ impl App {
         if is(sel!(toggleAds:)) { tick(!is_on(ADS_ALLOWED)) }
         if is(sel!(toggleTerminal:)) { tick(!views.terminal.isHidden()) }
         if is(sel!(toggleLyrics:)) { tick(self.ivars().lyrics.borrow().enabled) }
-        if is(sel!(themeGlass:)) { tick(theme == "glass") }
-        if is(sel!(themeDefault:)) { tick(theme == "default") }
-        if is(sel!(themeBlack:)) { tick(theme == "black") }
-        if is(sel!(themeCustom:)) { tick(theme == "custom"); return setting(CUSTOM_CSS).is_some() }
+        if is(sel!(pickTheme:)) && let Some((name, _)) = usize::try_from(item.tag()).ok().and_then(|i| menu::THEMES.get(i)) {
+            tick(theme == *name);
+            return *name != "custom" || setting(CUSTOM_CSS).is_some();
+        }
         true
     }
 }

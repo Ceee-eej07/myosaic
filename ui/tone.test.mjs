@@ -32,5 +32,20 @@ for (const tone of ['dark', 'light']) {
 }
 const shadow = context.tone.compress(Uint8ClampedArray.from([40, 40, 40, 255]), 'dark')[0];
 if (shadow < 24) { failed++; console.log('FAIL dark parts of a picture went too dark:', shadow); }
+// The Vivid theme strengthens the background's colours after toning. The dimmest text must still be readable on the worst of them.
+const vivid = readFileSync(new URL('themes/vivid.css', import.meta.url), 'utf8');
+const [, strength, brightness] = vivid.match(/saturate\(([\d.]+)\) brightness\(([\d.]+)\)/).map(Number);
+const stronger = ([r, g, b]) => {
+  const grey = 0.213 * r + 0.715 * g + 0.072 * b;
+  return [r, g, b].map((v) => Math.min(255, Math.max(0, grey + (v - grey) * strength)) * brightness);
+};
+const pixels = Uint8ClampedArray.from({ length: 4 * 60000 }, () => Math.random() * 256);
+const frames = Array.from({ length: 60000 }, (_, i) => [...pixels.slice(i * 4, i * 4 + 3)].map((v) => 0.745 * v * (1 - v / 510)));
+context.tone.compress(pixels, 'dark');
+const art = Array.from({ length: 60000 }, (_, i) => [...pixels.slice(i * 4, i * 4 + 3)]);
+for (const [what, colours] of [['cover', art], ['video', frames]]) {
+  const worst = Math.min(...colours.map((c) => context.tone.contrast([220, 216, 226], stronger(c))));
+  if (worst < 4.5) { failed++; console.log('FAIL Vivid over a', what, 'only has', worst.toFixed(2)); }
+}
 console.log(failed ? `${failed} backgrounds failed` : 'contrast ok on 30004 backgrounds and on toned pictures');
 process.exit(failed ? 1 : 0);

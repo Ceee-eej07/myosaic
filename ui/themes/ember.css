@@ -1,0 +1,8 @@
+/* Ember: a sharp picture behind compact lyrics, and the line being sung in the cover's own colour. */
+#app-lyrics-full:not([data-centered])::before { inset: 0; filter: blur(var(--art-blur, 0px)); }
+#app-lyrics-full:not([data-centered]) .app-film { inset: 0; width: 100%; height: 100%; filter: none; }
+#app-lyrics-full .app-lines { font-size: clamp(19px, 2vw, 33px); }
+#app-lyrics-full .app-line, #app-lyrics-tab .app-line { color: var(--words); opacity: 1; }
+#app-lyrics-full .app-line.next, #app-lyrics-tab .app-line.next { filter: none; }
+#app-lyrics-full .app-line.on { color: var(--art-accent, #fff); }
+#app-lyrics-tab .app-line.on { color: var(--accent); }

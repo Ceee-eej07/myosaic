@@ -1,0 +1,10 @@
+/* Vinyl: the cover is a record that turns while the song plays. Goes after glass.css, like every file here. */
+#app-lyrics-full .app-cover {
+  max-width: 64vh; border: 10px solid #0b0a0d; border-radius: 50%; background: #0b0a0d;
+  -webkit-mask: radial-gradient(circle, transparent 3%, #000 3.3%); mask: radial-gradient(circle, transparent 3%, #000 3.3%);
+  animation: app-spin 16s linear infinite paused;
+}
+#app-lyrics-full[data-playing] .app-cover { animation-play-state: running; }
+#app-lyrics-full .app-lines { font-size: clamp(20px, 2.3vw, 38px); }
+@keyframes app-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { #app-lyrics-full .app-cover { animation: none; } }

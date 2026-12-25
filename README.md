@@ -84,3 +84,7 @@ Text, icons and buttons follow the background. `ui/tone.js` measures how bright 
 - `ui/lyrics.js`, `ui/lyrics.css`: synced lyrics in the player's Lyrics tab and over the whole window
 - `ui/terminal.html`: the terminal's page. The terminal itself is xterm.js, unchanged, in `ui/vendor/`
 - `ui/mini.html`, `ui/background.html`: the other windows
+
+## License
+
+[MIT](LICENSE). The terminal uses xterm.js, which has its own MIT license in `ui/vendor/LICENSE`.

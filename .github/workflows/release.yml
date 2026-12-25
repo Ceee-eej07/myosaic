@@ -1,0 +1,35 @@
+name: Release
+
+# Pushing a version tag such as v0.1.0 tests the app, builds one disk image for Apple silicon and
+# Intel Macs, and attaches it to a draft release. A person looks at the draft and publishes it.
+# Started by hand, it only tests and builds.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Check that the tag matches the version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "The tag is $GITHUB_REF_NAME but Cargo.toml says $version"; exit 1; }
+      - name: Set up Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy --target aarch64-apple-darwin,x86_64-apple-darwin
+          rustup default stable
+      - run: ./build.sh test
+      - run: ./build.sh dmg
+      - name: Make the draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" target/Myosaic-*.dmg --draft --verify-tag --title "Myosaic $GITHUB_REF_NAME" --generate-notes

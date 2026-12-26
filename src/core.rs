@@ -104,11 +104,13 @@ pub fn background(value: &Value) -> Value {
     };
     let number = |key: &str, max: u64, fallback: u64| value[key].as_u64().map_or(fallback, |n| n.min(max));
     serde_json::json!({
-        "kind": pick("kind", &["cover", "color", "picture"]),
+        "kind": pick("kind", &["mosaic", "cover", "color", "picture"]),
         "color": color("color", "#2b2440"),
         "color2": color("color2", ""),
         "blur": number("blur", 120, 80),
         "fade": number("fade", 90, 15),
+        "mosaicBlur": number("mosaicBlur", 120, 0),
+        "mosaicFade": number("mosaicFade", 90, 15),
         "pictureBlur": number("pictureBlur", 120, 0),
         "pictureFade": number("pictureFade", 90, 0),
         "tone": pick("tone", &["auto", "dark", "light"]),
@@ -357,9 +359,9 @@ mod tests {
     fn background_settings_are_checked() {
         let bad = serde_json::json!({ "kind": "url(evil)", "color": "red;}", "color2": "#12345g", "blur": 9999, "fade": -4, "pictureBlur": "x", "tone": 3 });
         let defaults = background(&Value::Null);
-        assert_eq!(defaults["kind"], "cover");
-        assert_eq!(background(&bad), serde_json::json!({ "kind": "cover", "color": "#2b2440", "color2": "", "blur": 120, "fade": 15, "pictureBlur": 0, "pictureFade": 0, "tone": "auto" }));
-        let good = serde_json::json!({ "kind": "color", "color": "#ffd9c7", "color2": "#CFE3FF", "blur": 0, "fade": 10, "pictureBlur": 5, "pictureFade": 20, "tone": "light" });
+        assert_eq!(defaults["kind"], "mosaic");
+        assert_eq!(background(&bad), serde_json::json!({ "kind": "mosaic", "color": "#2b2440", "color2": "", "blur": 120, "fade": 15, "mosaicBlur": 0, "mosaicFade": 15, "pictureBlur": 0, "pictureFade": 0, "tone": "auto" }));
+        let good = serde_json::json!({ "kind": "color", "color": "#ffd9c7", "color2": "#CFE3FF", "blur": 0, "fade": 10, "mosaicBlur": 3, "mosaicFade": 0, "pictureBlur": 5, "pictureFade": 20, "tone": "light" });
         assert_eq!(background(&good), good);
         assert_eq!(background(&serde_json::json!({ "color": "#ééé" }))["color"], "#2b2440");
     }

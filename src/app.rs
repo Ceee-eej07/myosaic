@@ -16,12 +16,13 @@ use crate::menu;
 use crate::terminal::Shells;
 
 const TONE: &str = include_str!("../ui/tone.js");
+const MOSAIC: &[u8] = include_bytes!("../ui/mosaic.webp");
 const BACKDROP: &str = include_str!("../ui/backdrop.css");
 const BRIDGE: &str = concat!(include_str!("../ui/tone.js"), include_str!("../ui/lyrics.js"), include_str!("../ui/bridge.js"));
 const AD_FREE: &str = include_str!("../ui/adfree.js");
 const AD_RULES: &str = include_str!("adblock.json");
-const GLASS: &str = concat!(include_str!("../ui/backdrop.css"), include_str!("../ui/glass.css"));
-const BLACK: &str = include_str!("../ui/black.css");
+const GLASS: &str = concat!(include_str!("../ui/backdrop.css"), include_str!("../ui/glass.css"), include_str!("../ui/brand.css"));
+const BLACK: &str = concat!(include_str!("../ui/black.css"), include_str!("../ui/brand.css"));
 const MINI: &str = include_str!("../ui/mini.html");
 const LYRICS: &str = include_str!("../ui/lyrics.css");
 const EDITOR: &str = include_str!("../ui/background.html");
@@ -298,6 +299,11 @@ pub fn text(s: &str) -> Retained<NSString> {
     NSString::from_str(s)
 }
 
+/// A script with the default background's picture in front of it, where ui/tone.js looks for it.
+fn with_mosaic(script: &str) -> String {
+    format!("var MOSAIC = 'data:image/webp;base64,{}';\n{script}", core::base64(MOSAIC))
+}
+
 fn rect(width: f64, height: f64) -> NSRect {
     NSRect::new(NSPoint::new(0.0, 0.0), NSSize::new(width, height))
 }
@@ -418,8 +424,9 @@ impl App {
         self.load_background();
         *self.ivars().timing.borrow_mut() = recall(TIMING_FILE).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null);
         let views = self.views();
+        let tone = with_mosaic(TONE);
         for (web, page) in [(&views.mini_web, MINI), (&views.editor_web, EDITOR), (&views.terminal, TERMINAL)] {
-            let page = page.replace("/*tone.js*/", TONE).replace("/*backdrop.css*/", BACKDROP)
+            let page = page.replace("/*tone.js*/", &tone).replace("/*backdrop.css*/", BACKDROP)
                 .replace("/*xterm.css*/", XTERM_CSS).replace("/*xterm.js*/", XTERM).replace("/*addon-fit.js*/", XTERM_FIT);
             unsafe { web.loadHTMLString_baseURL(&text(&page), None) };
         }
@@ -510,7 +517,7 @@ impl App {
             controller.addUserScript(&WKUserScript::initWithSource_injectionTime_forMainFrameOnly_inContentWorld(
                 WKUserScript::alloc(mtm), &text(source), WKUserScriptInjectionTime::AtDocumentStart, true, world));
         };
-        add(BRIDGE, world);
+        add(&with_mosaic(BRIDGE), world);
         let page = unsafe { WKContentWorld::pageWorld(mtm) };
         if !is_on(ADS_ALLOWED) { add(AD_FREE, &page) }
     }

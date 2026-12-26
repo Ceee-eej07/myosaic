@@ -66,10 +66,6 @@ ytmusic-player-queue .title, ytmusic-card-shelf-renderer .subtitle, ytmusic-card
 ytmusic-player-bar .byline :is(a, span), ytmusic-player-bar .ytAttributedStringHost, ytmusic-player-bar .ytAttributedStringLink,
 ytmusic-description-shelf-renderer yt-formatted-string, ytmusic-message-renderer yt-formatted-string { color: var(--dim) !important; opacity: 1 !important; }
 ytmusic-player-page tp-yt-paper-tab.iron-selected .tab-content { color: var(--ink) !important; }
-/* The logo's lettering is white in the picture, so on a light page it's written out instead. */
-html[data-app-tone=light] ytmusic-logo img { clip-path: inset(0 calc(100% - 25px) 0 0); }
-html[data-app-tone=light] ytmusic-logo a { position: relative; }
-html[data-app-tone=light] ytmusic-logo a::after { content: "Music"; position: absolute; left: 30px; top: 0; font: 700 18px/24px var(--app-font); letter-spacing: -.03em; color: var(--ink); }
 
 /* Sidebar */
 ytmusic-app { --ytmusic-content-width: calc(100vw - var(--ytmusic-guide-width) - var(--ytmusic-scrollbar-width) - 44px) !important; }
@@ -96,7 +92,7 @@ ytmusic-guide-section-renderer #divider { background: var(--line) !important; ma
 
 /* Top bar */
 /* As wide as the sidebar, but never narrower than the menu button and the logo. */
-ytmusic-nav-bar #left-content { flex: none !important; width: var(--ytmusic-guide-width) !important; min-width: 142px !important; }
+ytmusic-nav-bar #left-content { flex: none !important; width: var(--ytmusic-guide-width) !important; min-width: 176px !important; }
 ytmusic-nav-bar .center-content { padding-left: 22px !important; gap: 10px; }
 #app-nav { display: flex !important; gap: 2px; }
 #app-nav button { all: unset; box-sizing: border-box; width: 32px; height: 32px; padding: 7px; border-radius: 50%; cursor: pointer; }

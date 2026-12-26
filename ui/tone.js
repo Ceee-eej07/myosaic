@@ -9,7 +9,10 @@ var tone = (() => {
   const LIGHT_INK = { name: 'dark', ink: [255, 255, 255], dim: [220, 216, 226], veil: [12, 10, 14], surface: [34, 31, 41] };
   const DARK_INK = { name: 'light', ink: [22, 18, 26], dim: [70, 64, 76], veil: [255, 255, 255], surface: [250, 248, 252] };
 
-  let settings = { kind: 'cover', color: '#2b2440', color2: '', blur: 80, fade: 15, pictureBlur: 0, pictureFade: 0, tone: 'auto' };
+  // The app puts ui/mosaic.webp in front of this file: The Starry Night, redrawn in tiles.
+  const mosaic = typeof MOSAIC === 'string' ? MOSAIC : '';
+
+  let settings = { kind: 'mosaic', color: '#2b2440', color2: '', blur: 80, fade: 15, mosaicBlur: 0, mosaicFade: 15, pictureBlur: 0, pictureFade: 0, tone: 'auto' };
   let cover = '', picture = '', run = 0, toned = { key: '' };
 
   const linear = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -146,9 +149,10 @@ var tone = (() => {
   const update = async () => {
     const mine = ++run;
     const { kind, color, color2 } = settings;
-    const own = kind === 'picture' ? { blur: settings.pictureBlur, fade: settings.pictureFade } : { blur: settings.blur, fade: settings.fade };
+    const own = kind === 'picture' ? { blur: settings.pictureBlur, fade: settings.pictureFade }
+      : kind === 'mosaic' ? { blur: settings.mosaicBlur, fade: settings.mosaicFade } : { blur: settings.blur, fade: settings.fade };
     let samples, background, blurred = own.blur, rules = { ...own, tone: settings.tone };
-    const url = kind === 'picture' ? picture : kind === 'cover' ? cover : '';
+    const url = { mosaic, picture, cover }[kind] || '';
     if (url) {
       const ready = await prepare(url, settings.tone);
       if (mine !== run) return;

@@ -6,10 +6,10 @@
 <style>
   /*backdrop.css*/
   * { box-sizing: border-box; margin: 0; }
-  html, body { height: 100%; overflow: hidden; color: var(--app-ink, #fff); font: 13px -apple-system, sans-serif; user-select: none; cursor: default; }
+  html, body { height: 100%; overflow: hidden; color: var(--app-ink, #fff); font: 13px -apple-system, system-ui, sans-serif; user-select: none; cursor: default; }
   main { padding: 20px; display: grid; gap: 18px; }
   .group { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--app-ink) 10%, transparent); }
-  .group label { position: relative; padding: 7px; border-radius: 8px; text-align: center; font-weight: 600; }
+  .group label { position: relative; padding: 7px; border-radius: 8px; text-align: center; font-weight: 600; white-space: nowrap; }
   .group input { position: absolute; inset: 0; opacity: 0; }
   .group label:has(:checked) { background: var(--app-ink); color: var(--app-surface); }
   label:has(:focus-visible), button:focus-visible, input:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 1px; }
@@ -31,6 +31,7 @@
 </style>
 <main>
   <div class="group" role="radiogroup" aria-label="Background">
+    <label><input type="radio" name="kind" value="mosaic">Mosaic</label>
     <label><input type="radio" name="kind" value="cover">Album cover</label>
     <label><input type="radio" name="kind" value="color">Colour</label>
     <label><input type="radio" name="kind" value="picture">Picture</label>
@@ -43,7 +44,7 @@
     <div class="row"><span>Picture</span><button class="plain" id="choose">Choose Picture…</button><input type="file" id="file" accept="image/*" hidden></div>
     <p id="note" role="status"></p>
   </section>
-  <section data-for="cover picture">
+  <section data-for="mosaic cover picture">
     <div class="row"><label for="blur">Blur</label><input type="range" id="blur" min="0" max="120"><output for="blur"></output></div>
     <div class="row"><label for="fade">Fade</label><input type="range" id="fade" min="0" max="90"><output for="fade"></output></div>
   </section>
@@ -61,13 +62,14 @@
 /*tone.js*/
   const $ = (id) => document.getElementById(id);
   const send = (message) => webkit.messageHandlers.ui.postMessage(JSON.stringify(message));
-  const START = { kind: 'cover', color: '#2b2440', color2: '', blur: 80, fade: 15, pictureBlur: 0, pictureFade: 0, tone: 'auto' };
+  const START = { kind: 'mosaic', color: '#2b2440', color2: '', blur: 80, fade: 15, mosaicBlur: 0, mosaicFade: 15, pictureBlur: 0, pictureFade: 0, tone: 'auto' };
   const PRESETS = [['#111016', ''], ['#f4f1ea', ''], ['#1c2b4a', '#5a2a55'], ['#0f3d3e', '#1b1f3b'], ['#ffd9c7', '#cfe3ff'], ['#ff8a5c', '#8a2f6b'], ['#d7f0dd', '#f6efc9']];
   const MAX_SIDE = 1920;
   let settings = { ...START }, hasPicture = false;
 
-  // Covers and pictures each keep their own blur and fade.
-  const slider = (id) => settings.kind === 'picture' ? { blur: 'pictureBlur', fade: 'pictureFade' }[id] : id;
+  // Each kind keeps its own blur and fade.
+  const SLIDERS = { mosaic: { blur: 'mosaicBlur', fade: 'mosaicFade' }, picture: { blur: 'pictureBlur', fade: 'pictureFade' } };
+  const slider = (id) => SLIDERS[settings.kind]?.[id] ?? id;
 
   function draw() {
     for (const input of document.querySelectorAll('[name=kind], [name=tone]')) input.checked = settings[input.name] === input.value;
@@ -79,7 +81,7 @@
     $('color').value = settings.color;
     $('color2').value = settings.color2 || settings.color;
     $('single').hidden = !settings.color2;
-    if (!$('note').textContent && !hasPicture) $('note').textContent = 'No picture yet. It stays on this Mac.';
+    if (!$('note').textContent && !hasPicture) $('note').textContent = 'No picture yet. It stays on this computer.';
   }
   function change(next) {
     settings = { ...settings, ...next };

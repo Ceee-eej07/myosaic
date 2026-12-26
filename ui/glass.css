@@ -73,15 +73,21 @@ html[data-app-tone=light] ytmusic-logo a::after { content: "Music"; position: ab
 
 /* Sidebar */
 ytmusic-app { --ytmusic-content-width: calc(100vw - var(--ytmusic-guide-width) - var(--ytmusic-scrollbar-width) - 44px) !important; }
-ytmusic-app:not([guide-collapsed]):not([is-hidden-guide-page]) { --ytmusic-guide-width: 200px !important; }
+@media (min-width: 936px) {
+  ytmusic-app:not([guide-collapsed]):not([is-hidden-guide-page]) { --ytmusic-guide-width: 200px !important; }
+  /* The menu button, logo and shade it has for narrow windows. YouTube leaves them in when the window gets wider. */
+  #guide-wrapper :has(> #guide-button), tp-yt-app-drawer#guide #scrim { display: none !important; }
+}
 #guide-wrapper, #mini-guide-background { background: color-mix(in srgb, var(--app-shade, #0c0a0e) 34%, transparent) !important; border: 0 !important; }
+/* In a narrow window it slides over the page instead: the page stays put and doesn't show through. */
+@media (max-width: 935.9px) { ytmusic-app #guide-wrapper { width: 200px !important; background: var(--surface) !important; } }
 ytmusic-app:not([guide-collapsed]) #guide-wrapper, ytmusic-app-layout > tp-yt-app-drawer#guide #contentContainer { width: 200px !important; }
-ytmusic-app:not([guide-collapsed]) ytmusic-guide-renderer { width: 200px !important; }
+#guide-wrapper ytmusic-guide-renderer { width: 200px !important; }
 ytmusic-guide-section-renderer #items.ytmusic-guide-section-renderer { padding: 0 !important; }
-ytmusic-app:not([guide-collapsed]) ytmusic-guide-entry-renderer tp-yt-paper-item {
+#guide-wrapper ytmusic-guide-entry-renderer tp-yt-paper-item {
   min-height: 38px !important; height: 38px; padding: 0 12px !important; margin-bottom: 3px; border-radius: 9px !important;
 }
-ytmusic-app:not([guide-collapsed]) ytmusic-guide-entry-renderer .guide-icon { width: 19px !important; height: 19px !important; margin-right: 13px !important; }
+#guide-wrapper ytmusic-guide-entry-renderer .guide-icon { width: 19px !important; height: 19px !important; margin-right: 13px !important; }
 ytmusic-guide-entry-renderer .title { font-size: 14px !important; font-weight: 500 !important; line-height: 20px !important; }
 ytmusic-guide-entry-renderer:not([active]) .title { color: var(--dim) !important; }
 ytmusic-guide-entry-renderer tp-yt-paper-item:hover { background: var(--glass) !important; }
@@ -89,7 +95,8 @@ ytmusic-guide-entry-renderer[active] tp-yt-paper-item { background: var(--glass-
 ytmusic-guide-section-renderer #divider { background: var(--line) !important; margin: 14px 12px !important; width: auto !important; }
 
 /* Top bar */
-ytmusic-nav-bar #left-content { width: var(--ytmusic-guide-width) !important; min-width: 0 !important; }
+/* As wide as the sidebar, but never narrower than the menu button and the logo. */
+ytmusic-nav-bar #left-content { flex: none !important; width: var(--ytmusic-guide-width) !important; min-width: 142px !important; }
 ytmusic-nav-bar .center-content { padding-left: 22px !important; gap: 10px; }
 #app-nav { display: flex !important; gap: 2px; }
 #app-nav button { all: unset; box-sizing: border-box; width: 32px; height: 32px; padding: 7px; border-radius: 50%; cursor: pointer; }

@@ -2,7 +2,7 @@
 ytmusic-two-row-item-renderer:not([thumbnail-crop*=CIRCLE]) .image-wrapper { border-radius: 20px !important; }
 ytmusic-responsive-list-item-renderer, ytmusic-player-queue-item { border-radius: 16px; }
 ytmusic-responsive-list-item-renderer .thumbnail:not([thumbnail-crop*=CIRCLE]) { border-radius: 11px; }
-ytmusic-app:not([guide-collapsed]) ytmusic-guide-entry-renderer tp-yt-paper-item { border-radius: 19px !important; }
+#guide-wrapper ytmusic-guide-entry-renderer tp-yt-paper-item { border-radius: 19px !important; }
 ytmusic-guide-entry-renderer[active] tp-yt-paper-item { background: color-mix(in srgb, var(--accent) 12%, transparent) !important; }
 ytmusic-guide-entry-renderer[active] :is(.title, yt-icon) { color: var(--accent) !important; }
 ytmusic-chip-cloud-chip-renderer a { border-radius: 16px !important; }

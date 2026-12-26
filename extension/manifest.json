@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Myosaic for YouTube Music",
+  "short_name": "Myosaic",
+  "version": "0",
+  "description": "Themes, a background you can change, synced lyrics and a mini player for YouTube Music. Unofficial.",
+  "minimum_chrome_version": "120",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_title": "Myosaic", "default_popup": "popup.html" },
+  "background": { "service_worker": "worker.js" },
+  "permissions": ["storage", "scripting", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": [
+    "https://music.youtube.com/*", "https://lrclib.net/*", "https://*.youtube.com/*", "https://*.doubleclick.net/*",
+    "https://*.googlesyndication.com/*", "https://*.googleadservices.com/*", "https://*.2mdn.net/*"
+  ],
+  "content_scripts": [{
+    "matches": ["https://music.youtube.com/*"],
+    "js": ["styles.js", "match.js", "mosaic.js", "tone.js", "lyrics.js", "bridge.js", "host.js"],
+    "run_at": "document_start"
+  }],
+  "web_accessible_resources": [{ "resources": ["mini.html"], "matches": ["https://music.youtube.com/*"] }],
+  "declarative_net_request": { "rule_resources": [{ "id": "ads", "enabled": true, "path": "ads.json" }] }
+}

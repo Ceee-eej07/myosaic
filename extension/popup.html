@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Myosaic</title>
+<style>
+  :root { color-scheme: light dark; --ink: light-dark(#16121a, #fff); --dim: light-dark(#5a5462, #c9c4d1); --page: light-dark(#fff, #1d1a23); --line: light-dark(#0002, #fff3); }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 280px; padding: 16px; display: grid; gap: 14px; background: var(--page); color: var(--ink); font: 13px/1.4 system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
+  header img { width: 28px; height: 28px; }
+  label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  select, button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  select option { background: var(--page); }
+  button { font-weight: 600; cursor: pointer; }
+  button:hover { background: var(--line); }
+  input { width: 16px; height: 16px; accent-color: #ff7a00; }
+  small { display: block; color: var(--dim); font-size: 12px; }
+  .actions { display: grid; gap: 8px; }
+</style>
+<header><img src="icons/48.png" alt="">Myosaic</header>
+<label>Theme <select id="theme"></select></label>
+<label><span>Synced lyrics<small>From lrclib.net, which gets the title and artist of each song you play</small></span><input type="checkbox" id="lyrics"></label>
+<label><span>Block ads<small>YouTube’s terms don’t allow this. Changing it reloads YouTube Music.</small></span><input type="checkbox" id="ads"></label>
+<div class="actions"><button id="background">Change background…</button><button id="open">Open YouTube Music</button></div>
+<script src="popup.js"></script>
+</html>

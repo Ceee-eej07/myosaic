@@ -1,8 +1,9 @@
 #!/bin/bash
 # ./build.sh            build "target/Myosaic.app"
-# ./build.sh test       unit tests, clippy and the text contrast check
+# ./build.sh test       unit tests, clippy, the text contrast check and the extension's rules
 # ./build.sh probe      check that YouTube Music's page still works with ui/bridge.js (muted, signed out)
 # ./build.sh install    build, then copy to /Applications
+# ./build.sh extension  the Edge and Chrome extension, as target/extension and a zip (needs Node)
 # ./build.sh dmg        build one disk image for Apple silicon and Intel Macs (needs both Rust targets)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -16,12 +17,19 @@ case "${1:-}" in
     # Side by side, each with its own build folder so neither waits for the other's lock.
     CARGO_TARGET_DIR=target/lint cargo clippy -j 4 --locked --all-targets --all-features -- -D warnings & lint=$!
     cargo test -j 4 --locked && tests=0 || tests=$?
-    if command -v node >/dev/null; then node ui/tone.test.mjs || tests=1; else echo "skipped ui/tone.test.mjs: no node"; fi
+    if command -v node >/dev/null; then node ui/tone.test.mjs || tests=1; node extension/match.test.mjs || tests=1; else echo "skipped the contrast check and the extension's tests: no node"; fi
     wait "$lint" || tests=1
     exit "$tests" ;;
   probe) CARGO_TARGET_DIR=target/probe exec cargo run --locked --features probe -- "${@:2}" ;;
+  extension)
+    node extension/build.mjs
+    ZIP="target/Myosaic-extension-$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1).zip"
+    rm -f "$ZIP"
+    ditto -c -k --norsrc --noextattr target/extension "$ZIP"
+    echo "Built $ZIP"
+    exit ;;
   ""|install|dmg) ;;
-  *) sed -n '2,6p' "$0"; exit 2 ;;
+  *) sed -n '2,7p' "$0"; exit 2 ;;
 esac
 
 VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)

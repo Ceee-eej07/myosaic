@@ -1,7 +1,7 @@
 name: Release
 
 # Pushing a version tag such as v0.1.0 tests the app, builds one disk image for Apple silicon and
-# Intel Macs, and attaches it to a draft release. A person looks at the draft and publishes it.
+# Intel Macs and a zip of the browser extension, and attaches both to a draft release. A person looks at the draft and publishes it.
 # Started by hand, it only tests and builds.
 on:
   push:
@@ -28,8 +28,9 @@ jobs:
           rustup default stable
       - run: ./build.sh test
       - run: ./build.sh dmg
+      - run: ./build.sh extension
       - name: Make the draft release
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" target/Myosaic-*.dmg --draft --verify-tag --title "Myosaic $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" target/Myosaic-*.dmg target/Myosaic-extension-*.zip --draft --verify-tag --title "Myosaic $GITHUB_REF_NAME" --generate-notes

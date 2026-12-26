@@ -81,6 +81,7 @@ pub fn main(mtm: MainThreadMarker, app: &AnyObject) -> Retained<NSMenu> {
     ours(&m, "Like", sel!(like:), "l", alt);
     line(&m);
     ours(&m, "Block Ads", sel!(toggleAds:), "", CMD);
+    ours(&m, "Show Song in Discord", sel!(toggleDiscord:), "", CMD);
 
     let m = section("View");
     ours(&m, "Home", sel!(goHome:), "h", shift);

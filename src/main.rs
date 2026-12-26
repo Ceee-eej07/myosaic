@@ -1,6 +1,8 @@
 #[cfg(target_os = "macos")]
 mod app;
 mod core;
+#[cfg(target_os = "macos")]
+mod discord;
 #[allow(dead_code)] // receiving input is the helper's half
 mod link;
 #[cfg(target_os = "macos")]

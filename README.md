@@ -14,6 +14,7 @@ Myosaic is unofficial and has no connection to Google or YouTube. It blocks ads 
 | Synced lyrics, full screen, karaoke view | Yes | Yes |
 | Mini player that stays on top | Yes | Yes |
 | Ad blocking | Yes | Yes |
+| Song shown in Discord | Yes | No, a browser extension can't reach Discord's app |
 | Terminal, menu bar item, ⌘ shortcuts | Yes | No |
 
 ## Install
@@ -136,17 +137,27 @@ The Mac app has a terminal beside or below the music, for a shell, Claude or Cod
 
 ![The terminal below the player](docs/terminal.jpg)
 
+## Discord
+
+The Mac app can show your friends what you're playing, as **Listening to Myosaic** with the song, artist, cover and progress.
+
+1. Turn on **Playback › Show Song in Discord**. It's off at first.
+2. In Discord, activity sharing has to be on, under **User Settings › Activity Privacy**.
+
+It needs Discord's desktop app on the same Mac. The song goes away when you pause, quit or turn it off. If you added Myosaic to Discord's games yourself, remove it there, or Discord may show it twice.
+
 ## What it can and can't do
 
 This is about the Mac app. The extension's differences are at the end.
 
 - **Your sign-in:** you type your password on Google's page. The app's code never reads cookies. WebKit keeps them in this app's own container, as Safari does, not in the Keychain. **Myosaic › Sign Out and Erase Data** deletes them.
-- **Your files:** the App Sandbox (`macos/app.entitlements`) allows outgoing network connections, files you pick in a dialog, and the terminal helper's socket. Nothing else.
+- **Your files:** the App Sandbox (`macos/app.entitlements`) allows outgoing network connections, files you pick in a dialog, the terminal helper's socket, and Discord's. Nothing else.
 - **The terminal:** a shell can't work in the sandbox, so a small helper (`src/bin/myosaic-shell.rs`) runs it outside, with your full access, like any terminal. It opens no network port and quits when no tab is open. Only the app's own terminal page can type into it. YouTube's page can ask to show the panel, not type.
 - **Sites:** the main window opens only YouTube Music and Google sign-in (`route` in `src/core.rs`). Links go to your browser. On any other page than YouTube Music, the window's title shows the site.
 - **Ads:** blocked, unless you turn off **Playback > Block Ads**. `ui/adfree.js` takes them out of the data YouTube gives its player, and `src/adblock.json` blocks the ad servers. YouTube's terms don't allow this, and it may stop working when YouTube changes its player.
 - **Karaoke:** when the title or channel says it's a karaoke or minus-one version, F and ⌘L show its video as it is, without synced lyrics, because the words are already in it. The app can't take the vocals out of a normal song.
 - **Other servers:** only lrclib.net, and only if you turn on synced lyrics. It gets the title and artist of each song. If the timing is off, the full-screen lyrics have **Earlier** and **Later** buttons, remembered per song.
+- **Discord:** only if you turn it on. Discord's app gets the title, artist, times and the cover's address of the song that's playing, and shows them to whoever can see your activity.
 - **No** updater or analytics. It changes only when you install a new version.
 - **Dependencies:** bindings to Apple's frameworks (`objc2`) and to system calls (`libc`), and a JSON parser (`serde_json`), pinned in `Cargo.lock`.
 - **The extension:** it runs only on music.youtube.com. Your browser asks for access to YouTube, lrclib.net and the ad servers it blocks. Its settings stay in the browser. It has no dependencies.
@@ -165,6 +176,7 @@ This is about the Mac app. The extension's differences are at the end.
 - `src/app.rs`: windows, the web view and its rules, lyrics download
 - `src/menu.rs`: menus and shortcuts
 - `src/terminal.rs`, `src/link.rs`, `src/bin/myosaic-shell.rs`: the terminal's two halves and what they share
+- `src/discord.rs`: shows the song in Discord
 - `ui/bridge.js`: the only code that runs in YouTube's page. It reads the player's state and presses its buttons
 - `ui/tone.js`, `ui/backdrop.css`: the background and the colours that go on it
 - `ui/glass.css`, `ui/black.css`, `ui/themes/`: the themes

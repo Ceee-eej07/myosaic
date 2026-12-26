@@ -12,6 +12,7 @@ use objc2_web_kit::*;
 use serde_json::{Value, json};
 
 use crate::core::{self, HOME, HOME_HOST, Lyrics, Player, Route};
+use crate::discord::Discord;
 use crate::menu;
 use crate::terminal::Shells;
 
@@ -36,6 +37,7 @@ const CUSTOM_CSS: &str = "customCSS";
 const LYRICS_ON: &str = "syncedLyrics";
 const ADS_ALLOWED: &str = "adsAllowed";
 const LYRICS_CENTERED: &str = "lyricsCentered";
+const IN_DISCORD: &str = "showInDiscord";
 const TERMINAL_BESIDE: &str = "terminalBeside";
 
 struct Views {
@@ -75,6 +77,8 @@ pub struct Ivars {
     background: RefCell<Value>,
     picture: RefCell<String>,
     timing: RefCell<Value>,
+    /// Only there once it has been turned on.
+    discord: RefCell<Option<Discord>>,
     /// Hide the window once it has left full screen; macOS can't do both at once.
     hide_next: Cell<bool>,
     session: OnceCell<Retained<NSURLSession>>,
@@ -275,6 +279,11 @@ define_class!(
         }
         #[unsafe(method(toggleAds:))]
         fn action_ads(&self, _: Option<&AnyObject>) { self.toggle_ads(); }
+        #[unsafe(method(toggleDiscord:))]
+        fn action_discord(&self, _: Option<&AnyObject>) {
+            turn(IN_DISCORD, !is_on(IN_DISCORD));
+            self.show_in_discord();
+        }
         #[unsafe(method(toggleTerminal:))]
         fn action_terminal(&self, _: Option<&AnyObject>) { self.toggle_terminal(); }
         #[unsafe(method(moveTerminal:))]
@@ -643,6 +652,7 @@ impl App {
         *self.ivars().player.borrow_mut() = player;
         self.push_player();
         self.look_for_lyrics();
+        self.show_in_discord();
         #[cfg(feature = "probe")]
         self.probe_tick();
     }
@@ -743,6 +753,16 @@ impl App {
         *self.ivars().lyrics.borrow_mut() =
             LyricsState { enabled: on, status: if on { "waiting" } else { "off" }, ..Default::default() };
         self.push_lyrics();
+    }
+
+    #[cfg(feature = "probe")]
+    pub fn probe_discord(&self) { turn(IN_DISCORD, true); }
+
+    /// Called on every report from the page, and when it's turned on or off.
+    fn show_in_discord(&self) {
+        let (on, mut discord) = (is_on(IN_DISCORD), self.ivars().discord.borrow_mut());
+        if !on && discord.is_none() { return }
+        discord.get_or_insert_with(Discord::start).show(on.then(|| self.ivars().player.borrow()).as_deref());
     }
 
     /// Called on every report from the page, at least once a second.
@@ -1000,6 +1020,7 @@ impl App {
         if is(sel!(toggleMini:)) { tick(views.mini.isVisible()) }
         if is(sel!(toggleMain:)) { item.setTitle(&text(if self.main_in_view() { "Hide YouTube Music" } else { "Show YouTube Music" })) }
         if is(sel!(toggleAds:)) { tick(!is_on(ADS_ALLOWED)) }
+        if is(sel!(toggleDiscord:)) { tick(is_on(IN_DISCORD)) }
         if is(sel!(toggleTerminal:)) { tick(!views.terminal.isHidden()) }
         if is(sel!(toggleLyrics:)) { tick(self.ivars().lyrics.borrow().enabled) }
         if is(sel!(pickTheme:)) && let Some((name, _)) = usize::try_from(item.tag()).ok().and_then(|i| menu::THEMES.get(i)) {

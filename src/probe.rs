@@ -61,6 +61,8 @@ impl App {
         if let Some(data) = std::env::var("YTM_PROBE_PICTURE").ok().and_then(|path| std::fs::read_to_string(path).ok()) {
             println!("--- picture accepted: {}", self.set_picture(&data));
         }
+        // YTM_PROBE_DISCORD=1: show the song in Discord, pause, play and jump, and print what Discord answers.
+        if std::env::var_os("YTM_PROBE_DISCORD").is_some() { self.probe_discord() }
         self.probe_show_windows();
         if std::env::var_os("YTM_PROBE_HIDE").is_some() { self.probe_hide(true) }
         std::thread::spawn(|| {
@@ -140,6 +142,16 @@ impl App {
                 10 => self.command("document.querySelector('#app-lyrics-button').click(); ytm.seek(40)"),
                 20 => { self.probe_facts(); self.probe_snapshots("karaoke") }
                 26 => std::process::exit(0),
+                _ => {}
+            }
+            return;
+        }
+        if std::env::var_os("YTM_PROBE_DISCORD").is_some() {
+            match tick {
+                24 => { step("pause"); self.command("ytm.toggle()") }
+                32 => { step("play"); self.command("ytm.toggle()") }
+                56 => { step("jump to 100"); self.command("ytm.seek(100)") }
+                84 => std::process::exit(0),
                 _ => {}
             }
             return;

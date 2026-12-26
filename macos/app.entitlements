@@ -5,8 +5,9 @@
 	<key>com.apple.security.app-sandbox</key><true/>
 	<key>com.apple.security.network.client</key><true/>
 	<key>com.apple.security.files.user-selected.read-only</key><true/>
-	<!-- The terminal: the one thing outside the sandbox the app can reach is its shell helper's socket. -->
+	<!-- Two sockets outside the sandbox: the terminal's shell helper, and Discord's, to show the song there. -->
 	<key>com.apple.security.temporary-exception.sbpl</key>
-	<array><string>(allow network-outbound (home-literal "/Library/Application Support/Myosaic Terminal/socket"))</string></array>
+	<array><string>(allow network-outbound (home-literal "/Library/Application Support/Myosaic Terminal/socket"))</string>
+		<string>(allow network-outbound (regex #"^/private/var/folders/[^/]+/[^/]+/T/discord-ipc-[0-9]$"))</string></array>
 </dict>
 </plist>

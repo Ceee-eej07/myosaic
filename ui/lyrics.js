@@ -132,6 +132,7 @@ const lyrics = (() => {
       passes 0.373 and white text has at least 4.5:1 anywhere on it. */
   const expose = (video) => {
     const { width, height } = film;
+    if (state.karaoke) { pen.globalCompositeOperation = 'copy'; return pen.drawImage(video, 0, 0, width, height); }
     mask.globalCompositeOperation = 'copy';
     mask.drawImage(video, 0, 0, width, height);
     mask.globalCompositeOperation = 'difference';
@@ -242,6 +243,7 @@ const lyrics = (() => {
       const has = next.lines.length ? 'synced' : next.status;
       document.documentElement.dataset.appLyrics = has;
       timing.hidden = !next.lines.length;
+      overlay.toggleAttribute('data-karaoke', !!next.karaoke);
       shift.textContent = next.shift ? `${next.shift > 0 ? '+' : '−'}${Math.abs(next.shift)} s` : 'Timing';
       tab.fill('');
       full.fill(filled = next.plain);

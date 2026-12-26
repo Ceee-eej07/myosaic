@@ -94,6 +94,7 @@ Text, icons and buttons follow the background. `ui/tone.js` measures how bright 
 - **Sites:** the main window opens only YouTube Music and Google sign-in (`route` in `src/core.rs`). Links go to your browser. On any other page than YouTube Music, the window's title shows the site.
 - **Ads:** blocked, unless you turn off **Playback > Block Ads**. `ui/adfree.js` takes them out of the data YouTube gives its player, and `src/adblock.json` blocks the ad servers. YouTube's terms don't allow this, and it may stop working when YouTube changes its player.
 - **Lyrics over the window:** the music video, or the cover when there is none, is the background. **Center lyrics** and **Album photo** switch between the two layouts. The player bar turns solid under the pointer.
+- **Karaoke:** when the title or channel says it's a karaoke or minus-one version, F and ⌘L show its video as it is, without synced lyrics, because the words are already in it. The app can't take the vocals out of a normal song.
 - **Other servers:** only lrclib.net, and only if you turn on synced lyrics. It gets the title and artist of each song. If the timing is off, the full-screen lyrics have **Earlier** and **Later** buttons, remembered per song.
 - **No** updater or analytics. It changes only when you rebuild it.
 - **Dependencies:** bindings to Apple's frameworks (`objc2`) and to system calls (`libc`), and a JSON parser (`serde_json`), pinned in `Cargo.lock`.

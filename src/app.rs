@@ -62,6 +62,8 @@ struct LyricsState {
     found: Lyrics,
     /// Seconds to show them later, or earlier if it's negative.
     shift: f64,
+    /// A karaoke version is on: its video is shown as it is, without lyrics.
+    karaoke: bool,
 }
 
 #[derive(Default)]
@@ -723,7 +725,7 @@ impl App {
         let value = {
             let state = self.ivars().lyrics.borrow();
             let lines: Vec<Value> = state.found.synced.iter().map(|l| json!([(l.time + state.shift).max(0.0), l.text])).collect();
-            json!({ "status": state.status, "lines": lines, "plain": state.found.plain, "shift": state.shift })
+            json!({ "status": state.status, "lines": lines, "plain": state.found.plain, "shift": state.shift, "karaoke": state.karaoke })
         };
         self.push("lyrics", &value);
         self.command(&format!("ytm.lyrics({value})"));
@@ -742,6 +744,18 @@ impl App {
             let player = self.ivars().player.borrow();
             (player.track.clone(), player.ad)
         };
+        let karaoke = core::is_karaoke(&track);
+        if !ad && karaoke != self.ivars().lyrics.borrow().karaoke {
+            {
+                let mut state = self.ivars().lyrics.borrow_mut();
+                state.karaoke = karaoke;
+                state.asked = None;
+                state.found = Lyrics::default();
+                if state.enabled { state.status = "waiting" }
+            }
+            self.push_lyrics();
+        }
+        if karaoke { return }
         {
             let mut state = self.ivars().lyrics.borrow_mut();
             if !state.enabled || ad || track.title.is_empty() || track.duration <= 0.0 { return }

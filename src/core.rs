@@ -233,6 +233,27 @@ pub fn lyrics_urls(track: &Track) -> Vec<String> {
     urls
 }
 
+/// Whether an upload is a karaoke or minus-one version. Those show the words themselves. A song that's only
+/// called Karaoke isn't one.
+pub fn is_karaoke(track: &Track) -> bool {
+    let find = |text: &str| {
+        let text = text.trim().to_lowercase().replace("minus-one", "minus one");
+        let words = ["karaoke", "videoke", "minus one", "minusone", "backing track", "without vocal", "no vocals", "カラオケ"];
+        words.iter().filter_map(|w| text.find(w)).min()
+    };
+    let (mut depth, mut outside, mut inside) = (0_u32, String::new(), String::new());
+    for c in track.title.chars() {
+        match c {
+            '(' | '[' | '【' => depth += 1,
+            ')' | ']' | '】' => depth = depth.saturating_sub(1),
+            _ if depth == 0 => outside.push(c),
+            _ => inside.push(c),
+        }
+    }
+    let named = find(&outside).is_some_and(|at| at > 0 || outside.contains([':', '|']) || outside.contains(" - "));
+    find(&track.artist).is_some() || find(&inside).is_some() || named
+}
+
 /// A title without its brackets, "| ..." and "feat. ...". The title itself if nothing else is left.
 fn undecorated(title: &str) -> String {
     let (mut depth, mut kept) = (0_u32, String::new());
@@ -388,6 +409,20 @@ mod tests {
         assert_eq!(undecorated("Sining feat. Jay R [Lyrics] | Tarsier"), "Sining");
         assert_eq!(undecorated("(What's the Story)"), "(What's the Story)");
         assert_eq!((first_artist("Juan Caoile & Kyleswish"), first_artist("Ben&Ben")), ("Juan Caoile", "Ben&Ben"));
+    }
+
+    #[test]
+    fn karaoke_uploads_are_told_from_songs() {
+        for (title, artist) in [
+            ("TADHANA - Up Dharma Down (KARAOKE VERSION)", "CoversPH"), ("TIBOK - EARL AGUSTIN | KARAOKE | MINUS ONE", "PINOY TV"),
+            ("Pasilyo by Sunkissed Lola (Minus-one with back up vocals)", "AbbyCDEFG"), ("Destiny karaoke", "SingTunado"), ("Karaoke - Angels", "Someone"),
+            ("My Way in the Style of Frank Sinatra", "Sunfly Karaoke"), ("【カラオケ】Lemon", "Someone"), ("Hawak Kamay (Minus One)", "Yeng Constantino"),
+        ] {
+            assert!(is_karaoke(&track(title, artist, 0.0)), "{title}");
+        }
+        for (title, artist) in [("Tadhana", "Up Dharma Down"), ("Karaoke", "Drake"), ("Karaoke Queen", "Someone"), ("Minus One", "Someone"), ("Perfect (Instrumental)", "Ed Sheeran")] {
+            assert!(!is_karaoke(&track(title, artist, 0.0)), "{title}");
+        }
     }
 
     #[test]

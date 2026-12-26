@@ -73,6 +73,13 @@ html[data-app-lyrics-open] :is(#app-lyrics-full, #player-bar-background, ytmusic
 /* Beside the photo itself, the background is only its colours. */
 #app-lyrics-full:not([data-centered])::before { inset: -48px; filter: blur(24px); }
 #app-lyrics-full:not([data-centered]) .app-film { inset: -48px; width: calc(100% + 96px); height: calc(100% + 96px); filter: blur(24px); }
+/* A karaoke video has the words in it: all of it shows, as it is and above the player bar, with nothing on top.
+   Without a video, the cover is in the middle. */
+#app-lyrics-full[data-karaoke] :is(.app-lines, .app-tools) { display: none; }
+#app-lyrics-full[data-karaoke] .app-about { display: flex; left: 0; width: 100%; }
+#app-lyrics-full[data-karaoke][data-film]::before, #app-lyrics-full[data-karaoke][data-film] .app-about { display: none; }
+#app-lyrics-full[data-karaoke] .app-film.app-film { inset: 0 !important; width: 100% !important; height: calc(100% - var(--ytmusic-player-bar-height, 72px)) !important; object-fit: contain; filter: none !important; }
+#app-lyrics-full[data-karaoke] .app-close { background: rgba(0, 0, 0, .6); }
 #app-lyrics-full .app-line { text-shadow: 0 1px 12px rgba(0, 0, 0, .45); }
 #app-lyrics-full .app-line.next { filter: blur(5px); }
 #app-lyrics-full :is(.browsing .app-line.next, .app-line.next:focus-visible), #app-lyrics-full:not(.resting) .app-line.next:hover { filter: none; }

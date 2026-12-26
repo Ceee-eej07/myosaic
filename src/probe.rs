@@ -34,6 +34,7 @@ const FACTS: &str = "JSON.stringify({
   cover: (() => { const c = document.querySelector('#app-lyrics-full .app-cover'); return c && [getComputedStyle(c).animationName, getComputedStyle(c).animationPlayState, getComputedStyle(c).transform, getComputedStyle(c).borderRadius]; })(),
   filling: document.documentElement.hasAttribute('data-app-fullscreen'),
   film: (() => { const f = document.querySelector('.app-film'); return f && [document.querySelector('#app-lyrics-full').hasAttribute('data-film'), f.width, f.height, 'brightest ' + Math.max(...f.getContext('2d').getImageData(0, 0, f.width, f.height).data.filter((_, i) => i % 4 < 3 && i % 28 < 3))]; })(),
+  karaoke: document.querySelector('#app-lyrics-full')?.hasAttribute('data-karaoke'),
   next: document.querySelectorAll('#app-lyrics-full .app-line.next').length,
   lines: [...document.querySelectorAll('.app-line.on')].map((l) => [l.parentNode.id || 'full', l.textContent, Math.round(l.getBoundingClientRect().y)]),
 })";
@@ -67,7 +68,11 @@ impl App {
             println!("--- gave up after 80 s: the page stopped reporting, or never played");
             std::process::exit(1);
         });
-        self.load("https://music.youtube.com/watch?v=fJ9rUzIMcZQ");
+        // YTM_PROBE_SONG=id: another song.
+        let song = std::env::var("YTM_PROBE_SONG").unwrap_or_else(|_| "fJ9rUzIMcZQ".into());
+        self.probe_width(0);
+        let page = if std::env::var_os("YTM_PROBE_GUIDE").is_some() { String::new() } else { format!("watch?v={song}") };
+        self.load(&format!("https://music.youtube.com/{page}"));
     }
 
     /// Reports come about once a second, and up to four times a second while playing.
@@ -109,6 +114,32 @@ impl App {
                 78 => self.show_main(),
                 84 => self.probe_swap("main window back"),
                 88 => std::process::exit(0),
+                _ => {}
+            }
+            return;
+        }
+        // YTM_PROBE_GUIDE=1200,800: collapse and open the sidebar from the button at the top left, on Home, in a window
+        // that's 1200 wide while the page loads and 800 after.
+        if std::env::var_os("YTM_PROBE_GUIDE").is_some() {
+            let press = "document.querySelector('ytmusic-nav-bar #guide-button, #guide-button').click()";
+            match tick {
+                2 => self.probe_width(1),
+                5 => { self.probe_guide("open"); self.probe_snapshots("guide1") }
+                6 => { self.command(press); self.probe_guide("just collapsed") }
+                8 => { self.probe_guide("collapsed"); self.probe_snapshots("guide2") }
+                9 => { self.command(press); self.probe_guide("just opened") }
+                11 => { self.probe_guide("open again"); self.probe_snapshots("guide3") }
+                13 => std::process::exit(0),
+                _ => {}
+            }
+            return;
+        }
+        // YTM_PROBE_KARAOKE=1, with a karaoke YTM_PROBE_SONG: its video over the whole window, without lyrics.
+        if std::env::var_os("YTM_PROBE_KARAOKE").is_some() {
+            match tick {
+                10 => self.command("document.querySelector('#app-lyrics-button').click(); ytm.seek(40)"),
+                20 => { self.probe_facts(); self.probe_snapshots("karaoke") }
+                26 => std::process::exit(0),
                 _ => {}
             }
             return;
@@ -162,6 +193,21 @@ impl App {
             110 => { println!("--- ad reports: {}", ADS.load(std::sync::atomic::Ordering::Relaxed)); step("done"); std::process::exit(0) }
             _ => {}
         }
+    }
+
+    fn probe_width(&self, place: usize) {
+        let width = std::env::var("YTM_PROBE_GUIDE").ok().and_then(|w| w.split(',').nth(place)?.parse().ok());
+        let window = self.probe_views()[0].1.window().expect("it's in the main window");
+        if let Some(width) = width { window.setContentSize(objc2_foundation::NSSize::new(width, 800.0)) }
+    }
+
+    fn probe_guide(&self, when: &'static str) {
+        let read = "(() => { const at = (s) => { const e = document.querySelector(s); if (!e) return s + ' none'; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return s.replace(/ytmusic-/g, '') + ' ' + [r.x, r.y, r.width, r.height].map(Math.round) + (c.display === 'none' ? ' none' : '') + (c.visibility === 'hidden' ? ' hidden' : '') + (c.zIndex === 'auto' ? '' : ' z' + c.zIndex); }; const app = document.querySelector('ytmusic-app'); return [innerWidth + ' ' + [...app.attributes].map((a) => a.name).join(' '), 'guide ' + getComputedStyle(document.querySelector('ytmusic-app-layout')).getPropertyValue('--ytmusic-guide-width'), ...['ytmusic-nav-bar', '#left-content', '#app-nav', 'tp-yt-app-drawer#guide', '#guide-wrapper', '#guide-wrapper #guide-button', '#guide-wrapper ytmusic-guide-entry-renderer', '#mini-guide ytmusic-guide-entry-renderer', 'ytmusic-carousel-shelf-renderer', 'tp-yt-app-drawer#guide #scrim'].map(at), 'header ' + (() => { let e = document.querySelector('#guide-wrapper #guide-button'), p = []; for (; e && e.id !== 'guide-wrapper'; e = e.parentElement) p.push(e.localName + '#' + e.id + '.' + e.className); return p.join(' < '); })()].join(' | '); })()";
+        let done = RcBlock::new(move |answer: *mut AnyObject, error: *mut NSError| {
+            let (answer, error) = unsafe { (answer.as_ref(), error.as_ref()) };
+            println!("--- sidebar {when}: {}", answer.and_then(|a| a.downcast_ref::<NSString>()).map_or_else(|| format!("{error:?}"), |a| a.to_string()));
+        });
+        unsafe { self.probe_views()[0].1.evaluateJavaScript_completionHandler(&text(read), Some(&done)) };
     }
 
     fn probe_type(&self, words: &str) {
